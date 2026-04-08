@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlow — Student Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #17171f;
+    --surface2: #1e1e28;
+    --surface3: #252531;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0eee8;
+    --text2: #a09e98;
+    --text3: #6b6965;
+    --accent: #c8b560;
+    --accent2: #8b7fd4;
+    --green: #5dca9f;
+    --red: #e24b4a;
+    --blue: #378add;
+    --coral: #d85a30;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --r: 10px;
+    --r2: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* LAYOUT */
+  .shell {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 2rem 1.25rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--text2); font-weight: 400; font-size: 0.8rem; display: block; font-family: var(--font-body); letter-spacing: 0; margin-top: 2px; }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--r);
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 14px;
+    font-weight: 400;
+    transition: all 0.15s;
+    border: none; background: none; text-align: left; width: 100%;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(200,181,96,0.12); color: var(--accent); font-weight: 500; }
+  .nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
+  .sidebar-footer { margin-top: auto; font-size: 12px; color: var(--text3); }
+
+  /* MAIN */
+  .main { padding: 2rem; overflow-y: auto; }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+  .page-sub { color: var(--text2); font-size: 14px; margin-bottom: 2rem; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  /* INPUTS */
+  input[type="text"], input[type="number"], input[type="time"], select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, input[type="time"]:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+  select option { background: var(--surface2); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 18px;
+    border-radius: var(--r);
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #1a1500; }
+  .btn-primary:hover { background: #d6c470; }
+  .btn-ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border2); }
+  .btn-ghost:hover { background: var(--surface3); color: var(--text); }
+  .btn-danger { background: rgba(226,75,74,0.15); color: var(--red); border: 1px solid rgba(226,75,74,0.25); }
+  .btn-danger:hover { background: rgba(226,75,74,0.25); }
+  .btn-sm { padding: 5px 12px; font-size: 13px; }
+  .btn-icon { padding: 7px; border-radius: 8px; min-width: 32px; }
+
+  /* ROW FLEX */
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+
+  /* TODO */
+  .todo-input-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .todo-input-row input { flex: 1; }
+  .todo-list { display: flex; flex-direction: column; gap: 6px; }
+  .todo-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 10px 14px;
+    transition: all 0.15s;
+  }
+  .todo-item:hover { border-color: var(--border2); }
+  .todo-cb {
+    width: 18px; height: 18px; min-width: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    background: transparent;
+  }
+  .todo-cb.done { background: var(--green); border-color: var(--green); }
+  .todo-cb.done::after { content: '✓'; font-size: 10px; color: #0f2e1e; font-weight: 700; }
+  .todo-text { flex: 1; font-size: 14px; }
+  .todo-text.done { text-decoration: line-through; color: var(--text3); }
+  .todo-priority {
+    font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .pri-high { background: rgba(226,75,74,0.15); color: #f09595; }
+  .pri-med { background: rgba(239,159,39,0.15); color: #fac775; }
+  .pri-low { background: rgba(93,202,159,0.15); color: #9fe1cb; }
+
+  /* SYLLABUS */
+  .subject-table { width: 100%; border-collapse: collapse; }
+  .subject-table th {
+    text-align: left; font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--text3); font-weight: 500;
+    padding: 0 12px 10px;
+  }
+  .subject-table td { padding: 8px 12px; vertical-align: middle; }
+  .subject-table tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+  .subject-row { transition: background 0.1s; }
+  .subject-row:hover td { background: var(--surface2); }
+  .subject-row:hover td:first-child { border-radius: var(--r) 0 0 var(--r); }
+  .subject-row:hover td:last-child { border-radius: 0 var(--r) var(--r) 0; }
+  .progress-bar-wrap { height: 8px; background: var(--surface3); border-radius: 20px; overflow: hidden; flex: 1; }
+  .progress-bar { height: 100%; border-radius: 20px; transition: width 0.4s cubic-bezier(0.4,0,0.2,1); }
+  .pct-text { font-size: 13px; font-weight: 600; min-width: 38px; text-align: right; }
+  .progress-row { display: flex; align-items: center; gap: 10px; }
+  .range-input {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px; background: var(--surface3);
+    border-radius: 20px; outline: none; cursor: pointer; padding: 0;
+  }
+  .range-input::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent); cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(200,181,96,0.2);
+  }
+  .color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* TIMETABLE */
+  .timetable-grid {
+    display: grid;
+    grid-template-columns: 70px repeat(7, 1fr);
+    gap: 2px;
+    font-size: 13px;
+  }
+  .tt-header {
+    background: var(--surface2); padding: 8px 4px;
+    text-align: center; font-size: 12px; font-weight: 500;
+    color: var(--text2); border-radius: var(--r) var(--r) 0 0;
+  }
+  .tt-time {
+    color: var(--text3); font-size: 12px;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 10px; line-height: 1.2;
+  }
+  .tt-cell {
+    background: var(--surface2); min-height: 56px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--text3); text-align: center;
+    transition: all 0.15s; padding: 4px;
+    position: relative;
+  }
+  .tt-cell:hover { border-color: var(--accent); color: var(--text); }
+  .tt-cell.has-event {
+    color: var(--text); font-weight: 500;
+    border-color: transparent;
+    font-size: 11px;
+  }
+
+  /* TASK ALLOT */
+  .task-allot-list { display: flex; flex-direction: column; gap: 8px; }
+  .task-allot-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    align-items: center;
+    gap: 12px;
+  }
+  .tag {
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .badge {
+    font-size: 12px; padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* STATS */
+  .stat-card {
+    background: var(--surface2);
+    border-radius: var(--r);
+    padding: 1rem;
+    text-align: center;
+  }
+  .stat-num { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--text3); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--r2); padding: 1.75rem;
+    width: 420px; max-width: 90vw;
+    transform: translateY(12px); transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; margin-bottom: 1.25rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-label { font-size: 12px; color: var(--text2); margin-bottom: 5px; display: block; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 3rem; color: var(--text3); font-size: 14px; }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 20px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { height: auto; position: relative; flex-direction: row; flex-wrap: wrap; padding: 1rem; }
+    .nav { flex-direction: row; }
+    .main { padding: 1rem; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo">StudyFlow<span>Student Dashboard</span></div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" onclick="showSection('todo')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        To-do List
+      </button>
+      <button class="nav-item" onclick="showSection('syllabus')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        Syllabus
+      </button>
+      <button class="nav-item" onclick="showSection('tasks')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Task Timer
+      </button>
+      <button class="nav-item" onclick="showSection('timetable')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Timetable
+      </button>
+    </nav>
+    <div class="sidebar-footer">All data saved locally in your browser.</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- === TODO === -->
+    <section class="section active" id="section-todo">
+      <div class="page-title">To-do List</div>
+      <div class="page-sub">Track your tasks and assignments</div>
+
+      <div class="grid-3" style="margin-bottom:1.5rem;">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-total" style="color:var(--accent)">0</div>
+          <div class="stat-label">Total Tasks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-done" style="color:var(--green)">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-pending" style="color:var(--coral)">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Add New Task</div>
+        <div class="row" style="flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <input type="text" id="todo-input" placeholder="Task description..." style="flex:2; min-width:180px;" onkeydown="if(event.key==='Enter')addTodo()">
+          <select id="todo-priority" style="width:120px;">
+            <option value="high">🔴 High</option>
+            <option value="med" selected>🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+          <select id="todo-subject" style="width:150px;">
+            <option value="">— Subject —</option>
+          </select>
+          <button class="btn btn-primary" onclick="addTodo()">+ Add Task</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:1rem;">
+          <div class="card-title" style="margin:0">Your Tasks</div>
+          <div class="row" style="gap:6px;">
+            <select id="filter-priority" onchange="renderTodos()" style="width:130px; font-size:13px;">
+              <option value="all">All priorities</option>
+              <option value="high">High</option>
+              <option value="med">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="filter-status" onchange="renderTodos()" style="width:120px; font-size:13px;">
+              <option value="all">All status</option>
+              <option value="pending">Pending</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+        </div>
+        <div class="todo-list" id="todo-list">
+          <div class="empty"><div class="empty-icon">📝</div>No tasks yet. Add one above!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === SYLLABUS === -->
+    <section class="section" id="section-syllabus">
+      <div class="page-title">Syllabus Tracker</div>
+      <div class="page-sub">Monitor your progress across subjects</div>
+
+      <div class="card">
+        <div class="card-title">Add Subject</div>
+        <div class="row" style="flex-wrap:wrap; gap:8px;">
+          <input type="text" id="subj-name" placeholder="Subject name..." style="flex:1; min-width:160px;">
+          <input type="text" id="subj-teacher" placeholder="Teacher (optional)" style="flex:1; min-width:140px;">
+          <select id="subj-color" style="width:130px;">
+            <option value="#c8b560">Gold</option>
+            <option value="#8b7fd4">Purple</option>
+            <option value="#5dca9f">Teal</option>
+            <option value="#378add">Blue</option>
+            <option value="#d85a30">Coral</option>
+            <option value="#e24b4a">Red</option>
+          </select>
+          <button class="btn btn-primary" onclick="addSubject()">+ Add Subject</button>
+        </div>
+      </div>
+
+      <div class="card" id="syllabus-card">
+        <div class="card-title">Subject Progress</div>
+        <div id="syllabus-content">
+          <div class="empty"><div class="empty-icon">📚</div>No subjects yet. Add one above!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === TASK TIMER === -->
+    <section class="section" id="section-tasks">
+      <div class="page-title">Task Time Allotment</div>
+      <div class="page-sub">Assign time blocks to tasks and track study hours</div>
+
+      <div class="card">
+        <div class="card-title">Allot Time to a Task</div>
+        <div class="row" style="flex-wrap:wrap; gap:8px;">
+          <input type="text" id="allot-task" placeholder="Task name..." style="flex:2; min-width:180px;">
+          <select id="allot-subject" style="width:150px;">
+            <option value="">— Subject —</option>
+          </select>
+          <input type="number" id="allot-hours" placeholder="Hours" min="0" max="24" style="width:90px;">
+          <input type="number" id="allot-mins" placeholder="Mins" min="0" max="59" style="width:90px;">
+          <select id="allot-priority" style="width:120px;">
+            <option value="high">🔴 High</option>
+            <option value="med" selected>🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+          <button class="btn btn-primary" onclick="addAllot()">Add</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Scheduled Tasks</div>
+          <div class="task-allot-list" id="allot-list">
+            <div class="empty" style="padding:2rem 0;"><div class="empty-icon">⏱</div>No tasks scheduled yet.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Time Summary by Subject</div>
+          <div id="allot-summary" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="empty" style="padding:2rem 0;"><div class="empty-icon">📊</div>No data yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === TIMETABLE === -->
+    <section class="section" id="section-timetable">
+      <div class="page-title">Daily Timetable</div>
+      <div class="page-sub">Plan your week — click any cell to add an activity</div>
+
+      <div class="card">
+        <div style="overflow-x:auto;">
+          <div class="timetable-grid" id="timetable-grid"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- TIMETABLE EVENT MODAL -->
+<div class="modal-overlay" id="tt-modal">
+  <div class="modal">
+    <div class="modal-title" id="tt-modal-title">Add Activity</div>
+    <div class="form-group">
+      <label class="form-label">Activity Name</label>
+      <input type="text" id="tt-event-name" placeholder="e.g. Physics lecture, Lunch, Study...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Color</label>
+      <div class="row" style="gap:8px;" id="tt-color-picker">
+        <div class="tt-color-opt" data-color="#c8b560" style="width:28px;height:28px;background:#c8b560;border-radius:50%;cursor:pointer;border:3px solid #c8b560;" onclick="selectTTColor('#c8b560')"></div>
+        <div class="tt-color-opt" data-color="#8b7fd4" style="width:28px;height:28px;background:#8b7fd4;border-radius:50%;cursor:pointer;" onclick="selectTTColor('#8b7fd4')"></div>
+        <div class="tt-color-opt" data-color="#5dca9f" style="width:28px;height:28px;background:#5dca9f;border-radius:50%;cursor:pointer;" onclick="selectTTColor('#5dca9f')"></div>
+        <div class="tt-color-opt" data-color="#378add" style="width:28px;height:28px;background:#378add;border-radius:50%;cursor:pointer;" onclick="selectTTColor('#378add')"></div>
+        <div class="tt-color-opt" data-color="#d85a30" style="width:28px;height:28px;background:#d85a30;border-radius:50%;cursor:pointer;" onclick="selectTTColor('#d85a30')"></div>
+        <div class="tt-color-opt" data-color="#e24b4a" style="width:28px;height:28px;background:#e24b4a;border-radius:50%;cursor:pointer;" onclick="selectTTColor('#e24b4a')"></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:flex-end; gap:8px; margin-top:1.5rem;">
+      <button class="btn btn-danger btn-sm" id="tt-delete-btn" onclick="deleteTTEvent()">Delete</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeTTModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveTTEvent()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ──────────────────────────────────────────────────────
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const HOURS = [];
+for(let h=6;h<=22;h++) HOURS.push(`${String(h).padStart(2,'0')}:00`);
+
+let state = {
+  todos: [],
+  subjects: [],
+  allots: [],
+  timetable: {} // key: "dayIndex_hourIndex" => {name, color}
+};
+
+function save() { localStorage.setItem('studyflow_v2', JSON.stringify(state)); }
+function load() {
+  const d = localStorage.getItem('studyflow_v2');
+  if(d) state = JSON.parse(d);
+}
+
+// ─── NAV ────────────────────────────────────────────────────────
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(id==='todo') renderTodos();
+  if(id==='syllabus') renderSyllabus();
+  if(id==='tasks') renderAllots();
+  if(id==='timetable') renderTimetable();
+}
+
+// ─── TODO ────────────────────────────────────────────────────────
+function addTodo() {
+  const text = document.getElementById('todo-input').value.trim();
+  if(!text) return;
+  state.todos.push({
+    id: Date.now(), text,
+    priority: document.getElementById('todo-priority').value,
+    subject: document.getElementById('todo-subject').value,
+    done: false,
+    created: new Date().toLocaleDateString()
+  });
+  document.getElementById('todo-input').value = '';
+  save(); renderTodos();
+}
+
+function toggleTodo(id) {
+  const t = state.todos.find(x=>x.id===id);
+  if(t) { t.done = !t.done; save(); renderTodos(); }
+}
+
+function deleteTodo(id) {
+  state.todos = state.todos.filter(x=>x.id!==id);
+  save(); renderTodos();
+}
+
+function renderTodos() {
+  const fp = document.getElementById('filter-priority').value;
+  const fs = document.getElementById('filter-status').value;
+  let todos = state.todos;
+  if(fp!=='all') todos = todos.filter(t=>t.priority===fp);
+  if(fs==='pending') todos = todos.filter(t=>!t.done);
+  if(fs==='done') todos = todos.filter(t=>t.done);
+
+  const total = state.todos.length;
+  const done = state.todos.filter(t=>t.done).length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-pending').textContent = total - done;
+
+  const el = document.getElementById('todo-list');
+  if(!todos.length) { el.innerHTML='<div class="empty"><div class="empty-icon">📝</div>No tasks match the filter.</div>'; return; }
+
+  const priLabel = {high:'High',med:'Medium',low:'Low'};
+  const priClass = {high:'pri-high',med:'pri-med',low:'pri-low'};
+
+  el.innerHTML = todos.map(t=>`
+    <div class="todo-item">
+      <div class="todo-cb ${t.done?'done':''}" onclick="toggleTodo(${t.id})"></div>
+      <div style="flex:1; min-width:0;">
+        <div class="todo-text ${t.done?'done':''}">${escHtml(t.text)}</div>
+        ${t.subject?`<div style="font-size:11px;color:var(--text3);margin-top:1px;">${escHtml(t.subject)}</div>`:''}
+      </div>
+      <span class="todo-priority ${priClass[t.priority]}">${priLabel[t.priority]}</span>
+      <button class="btn btn-danger btn-icon btn-sm" onclick="deleteTodo(${t.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ─── SYLLABUS ────────────────────────────────────────────────────
+function addSubject() {
+  const name = document.getElementById('subj-name').value.trim();
+  if(!name) return;
+  state.subjects.push({
+    id: Date.now(),
+    name,
+    teacher: document.getElementById('subj-teacher').value.trim(),
+    color: document.getElementById('subj-color').value,
+    pct: 0
+  });
+  document.getElementById('subj-name').value = '';
+  document.getElementById('subj-teacher').value = '';
+  save(); renderSyllabus(); syncSubjectDropdowns();
+}
+
+function updateSubjectPct(id, val) {
+  const s = state.subjects.find(x=>x.id===id);
+  if(s) { s.pct = parseInt(val); save(); renderSyllabus(); }
+}
+
+function deleteSubject(id) {
+  state.subjects = state.subjects.filter(x=>x.id!==id);
+  save(); renderSyllabus(); syncSubjectDropdowns();
+}
+
+function renderSyllabus() {
+  const el = document.getElementById('syllabus-content');
+  if(!state.subjects.length) {
+    el.innerHTML='<div class="empty"><div class="empty-icon">📚</div>No subjects yet. Add one above!</div>'; return;
+  }
+  el.innerHTML = `<table class="subject-table">
+    <thead><tr>
+      <th style="width:14px"></th>
+      <th>Subject</th>
+      <th>Teacher</th>
+      <th style="width:200px">Progress</th>
+      <th style="width:80px">%</th>
+      <th style="width:80px">Adjust</th>
+      <th style="width:40px"></th>
+    </tr></thead>
+    <tbody>${state.subjects.map(s=>{
+      const pct = s.pct||0;
+      const col = pct>=80?'var(--green)':pct>=40?'var(--accent)':'var(--coral)';
+      return `<tr class="subject-row">
+        <td><div class="color-dot" style="background:${s.color}"></div></td>
+        <td style="font-weight:500;font-size:14px;">${escHtml(s.name)}</td>
+        <td style="font-size:13px;color:var(--text2);">${escHtml(s.teacher||'—')}</td>
+        <td>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" style="width:${pct}%;background:${col}"></div>
+          </div>
+        </td>
+        <td class="pct-text" style="color:${col}">${pct}%</td>
+        <td>
+          <input type="range" class="range-input" min="0" max="100" value="${pct}" step="1"
+            oninput="updateSubjectPct(${s.id},this.value)" style="width:100%;padding:0;background:var(--surface3);">
+        </td>
+        <td><button class="btn btn-danger btn-icon btn-sm" onclick="deleteSubject(${s.id})">✕</button></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+// ─── TASK ALLOTMENT ──────────────────────────────────────────────
+function addAllot() {
+  const task = document.getElementById('allot-task').value.trim();
+  const h = parseInt(document.getElementById('allot-hours').value)||0;
+  const m = parseInt(document.getElementById('allot-mins').value)||0;
+  if(!task||(!h&&!m)) return alert('Please enter a task name and time.');
+  state.allots.push({
+    id: Date.now(), task,
+    subject: document.getElementById('allot-subject').value,
+    priority: document.getElementById('allot-priority').value,
+    hours: h, mins: m, done: false
+  });
+  document.getElementById('allot-task').value='';
+  document.getElementById('allot-hours').value='';
+  document.getElementById('allot-mins').value='';
+  save(); renderAllots();
+}
+
+function toggleAllot(id) {
+  const a = state.allots.find(x=>x.id===id);
+  if(a) { a.done=!a.done; save(); renderAllots(); }
+}
+
+function deleteAllot(id) {
+  state.allots = state.allots.filter(x=>x.id!==id);
+  save(); renderAllots();
+}
+
+function renderAllots() {
+  const priClass = {high:'pri-high',med:'pri-med',low:'pri-low'};
+  const priLabel = {high:'High',med:'Med',low:'Low'};
+  const el = document.getElementById('allot-list');
+
+  if(!state.allots.length) {
+    el.innerHTML='<div class="empty" style="padding:2rem 0;"><div class="empty-icon">⏱</div>No tasks scheduled yet.</div>';
+  } else {
+    el.innerHTML = state.allots.map(a=>{
+      const timeStr = `${a.hours?a.hours+'h':''} ${a.mins?a.mins+'m':''}`.trim();
+      return `<div class="task-allot-item" style="${a.done?'opacity:0.5':''}">
+        <div>
+          <div style="font-size:14px;font-weight:500;${a.done?'text-decoration:line-through;color:var(--text3)':''}">
+            ${escHtml(a.task)}
+          </div>
+          ${a.subject?`<div style="font-size:12px;color:var(--text3);">${escHtml(a.subject)}</div>`:''}
+        </div>
+        <span class="tag ${priClass[a.priority]}">${priLabel[a.priority]}</span>
+        <span class="badge" style="background:var(--surface3);color:var(--text2);font-size:13px;white-space:nowrap;">⏱ ${timeStr}</span>
+        <div class="row" style="gap:4px;">
+          <button class="btn btn-ghost btn-icon btn-sm" onclick="toggleAllot(${a.id})" title="${a.done?'Mark pending':'Mark done'}">
+            ${a.done?'↩':'✓'}
+          </button>
+          <button class="btn btn-danger btn-icon btn-sm" onclick="deleteAllot(${a.id})">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Summary
+  const sumEl = document.getElementById('allot-summary');
+  if(!state.allots.length) {
+    sumEl.innerHTML='<div class="empty" style="padding:2rem 0;"><div class="empty-icon">📊</div>No data yet.</div>';
+    return;
+  }
+  const bySubj = {};
+  state.allots.forEach(a=>{
+    const k = a.subject||'General';
+    bySubj[k] = (bySubj[k]||0) + a.hours*60+a.mins;
+  });
+  const total = Object.values(bySubj).reduce((a,b)=>a+b,0);
+  sumEl.innerHTML = Object.entries(bySubj).map(([k,mins])=>{
+    const pct = Math.round((mins/total)*100);
+    const h = Math.floor(mins/60), m = mins%60;
+    const subj = state.subjects.find(s=>s.name===k);
+    const col = subj?subj.color:'var(--accent2)';
+    return `<div>
+      <div class="row-between" style="margin-bottom:4px;">
+        <span style="font-size:13px;font-weight:500;">${escHtml(k)}</span>
+        <span style="font-size:12px;color:var(--text2);">${h?h+'h ':''} ${m?m+'m':''} (${pct}%)</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:${pct}%;background:${col}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── TIMETABLE ───────────────────────────────────────────────────
+let ttPending = null;
+let ttColor = '#c8b560';
+
+function renderTimetable() {
+  const grid = document.getElementById('timetable-grid');
+  let html = '<div class="tt-header" style="background:transparent"></div>';
+  DAYS.forEach(d=>{
+    html += `<div class="tt-header">${d}</div>`;
+  });
+  HOURS.forEach((hr, hi)=>{
+    html += `<div class="tt-time">${hr}</div>`;
+    DAYS.forEach((d, di)=>{
+      const key = `${di}_${hi}`;
+      const ev = state.timetable[key];
+      if(ev) {
+        const alpha = ev.color+'33';
+        html += `<div class="tt-cell has-event" style="background:${alpha};border-color:${ev.color};color:${ev.color};"
+          onclick="openTTModal(${di},${hi})">${escHtml(ev.name)}</div>`;
+      } else {
+        html += `<div class="tt-cell" onclick="openTTModal(${di},${hi})">+</div>`;
+      }
+    });
+  });
+  grid.innerHTML = html;
+}
+
+function openTTModal(di, hi) {
+  ttPending = {di, hi};
+  const key = `${di}_${hi}`;
+  const ev = state.timetable[key];
+  document.getElementById('tt-modal-title').textContent = `${DAYS[di]}, ${HOURS[hi]}`;
+  document.getElementById('tt-event-name').value = ev?ev.name:'';
+  selectTTColor(ev?ev.color:'#c8b560');
+  document.getElementById('tt-delete-btn').style.display = ev?'inline-flex':'none';
+  document.getElementById('tt-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('tt-event-name').focus(),100);
+}
+
+function closeTTModal() {
+  document.getElementById('tt-modal').classList.remove('open');
+  ttPending = null;
+}
+
+function selectTTColor(col) {
+  ttColor = col;
+  document.querySelectorAll('.tt-color-opt').forEach(el=>{
+    el.style.border = el.dataset.color===col?`3px solid white`:`3px solid ${el.dataset.color}`;
+    el.style.opacity = el.dataset.color===col?'1':'0.6';
+  });
+}
+
+function saveTTEvent() {
+  if(!ttPending) return;
+  const name = document.getElementById('tt-event-name').value.trim();
+  const key = `${ttPending.di}_${ttPending.hi}`;
+  if(name) { state.timetable[key] = {name, color: ttColor}; }
+  else { delete state.timetable[key]; }
+  save(); closeTTModal(); renderTimetable();
+}
+
+function deleteTTEvent() {
+  if(!ttPending) return;
+  const key = `${ttPending.di}_${ttPending.hi}`;
+  delete state.timetable[key];
+  save(); closeTTModal(); renderTimetable();
+}
+
+// close modal on overlay click
+document.getElementById('tt-modal').addEventListener('click', function(e){
+  if(e.target===this) closeTTModal();
+});
+
+// enter to save
+document.getElementById('tt-event-name').addEventListener('keydown', e=>{
+  if(e.key==='Enter') saveTTEvent();
+});
+
+// ─── SYNC DROPDOWNS ──────────────────────────────────────────────
+function syncSubjectDropdowns() {
+  ['todo-subject','allot-subject'].forEach(id=>{
+    const sel = document.getElementById(id);
+    const cur = sel.value;
+    const opts = '<option value="">— Subject —</option>'+
+      state.subjects.map(s=>`<option value="${escHtml(s.name)}" ${cur===s.name?'selected':''}>${escHtml(s.name)}</option>`).join('');
+    sel.innerHTML = opts;
+  });
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────
+function escHtml(str) {
+  if(!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── INIT ────────────────────────────────────────────────────────
+load();
+renderTodos();
+syncSubjectDropdowns();
+</script>
+</body>
+</html>
